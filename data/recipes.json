@@ -3,7 +3,7 @@
     "name": "Bolognese Sauce (Annabel Langbein)",
     "source": "https://www.langbein.com/recipes/bolognese-sauce",
     "cookFrequency": "monthly_batch",
-    "servingPattern": "used_weekly_with_pasta",
+    "servingPattern": "same_week_meal",
     "rotationNotes": "Make roughly once per month, then serve weekly with pasta from batch/frozen portions.",
     "ingredientsToMap": [
       "beef mince",
