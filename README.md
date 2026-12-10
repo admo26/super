@@ -121,7 +121,7 @@ cp .env.example .env.local
 | `SUPABASE_SECRET_KEY` | Yes | Supabase secret (service-role) key — used by the cron route and seed scripts; never expose it client-side |
 | `CRON_SECRET` | Recommended | Bearer token authorising `/api/cron/generate-next-week` (Vercel cron requests are also accepted by user-agent) |
 | `AI_GATEWAY_API_KEY` | Only for import | Vercel AI Gateway key for parsing uploaded order PDFs/screenshots |
-| `NEXT_PUBLIC_ALLOWED_AUTH_EMAILS` | No | Comma-separated allowlist; defaults to `rosie.moore02@gmail.com,adam266@gmail.com` |
+| `NEXT_PUBLIC_ALLOWED_AUTH_EMAILS` | No | Comma-separated allowlist of the family Google accounts — set it in your environment, do not publish real addresses here |
 | `NEXT_PUBLIC_SITE_URL` | No | Public site URL (`https://moorefamily.fun`) |
 
 ### Database setup
