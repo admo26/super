@@ -103,10 +103,11 @@ alter table public.order_history_items enable row level security;
 alter table public.recurring_cadence_items enable row level security;
 
 drop policy if exists "Public can read weekly plans" on public.weekly_plans;
-create policy "Public can read weekly plans"
+drop policy if exists "Authenticated can read weekly plans" on public.weekly_plans;
+create policy "Authenticated can read weekly plans"
 on public.weekly_plans
 for select
-to anon, authenticated
+to authenticated
 using (true);
 
 drop policy if exists "Authenticated can manage weekly plans" on public.weekly_plans;
@@ -132,10 +133,11 @@ to authenticated
 using (true);
 
 drop policy if exists "Public can read weekly plan meals" on public.weekly_plan_meals;
-create policy "Public can read weekly plan meals"
+drop policy if exists "Authenticated can read weekly plan meals" on public.weekly_plan_meals;
+create policy "Authenticated can read weekly plan meals"
 on public.weekly_plan_meals
 for select
-to anon, authenticated
+to authenticated
 using (true);
 
 drop policy if exists "Authenticated can manage weekly plan meals" on public.weekly_plan_meals;
@@ -161,10 +163,11 @@ to authenticated
 using (true);
 
 drop policy if exists "Public can read weekly cadence items" on public.weekly_plan_cadence_items;
-create policy "Public can read weekly cadence items"
+drop policy if exists "Authenticated can read weekly cadence items" on public.weekly_plan_cadence_items;
+create policy "Authenticated can read weekly cadence items"
 on public.weekly_plan_cadence_items
 for select
-to anon, authenticated
+to authenticated
 using (true);
 
 drop policy if exists "Authenticated can manage weekly cadence items" on public.weekly_plan_cadence_items;
@@ -190,10 +193,11 @@ to authenticated
 using (true);
 
 drop policy if exists "Public can read weekly plan items" on public.weekly_plan_items;
-create policy "Public can read weekly plan items"
+drop policy if exists "Authenticated can read weekly plan items" on public.weekly_plan_items;
+create policy "Authenticated can read weekly plan items"
 on public.weekly_plan_items
 for select
-to anon, authenticated
+to authenticated
 using (true);
 
 drop policy if exists "Authenticated can manage weekly plan items" on public.weekly_plan_items;
@@ -219,10 +223,11 @@ to authenticated
 using (true);
 
 drop policy if exists "Public can read weekly forgotten suggestions" on public.weekly_plan_forgotten_suggestions;
-create policy "Public can read weekly forgotten suggestions"
+drop policy if exists "Authenticated can read weekly forgotten suggestions" on public.weekly_plan_forgotten_suggestions;
+create policy "Authenticated can read weekly forgotten suggestions"
 on public.weekly_plan_forgotten_suggestions
 for select
-to anon, authenticated
+to authenticated
 using (true);
 
 drop policy if exists "Authenticated can manage weekly forgotten suggestions" on public.weekly_plan_forgotten_suggestions;
@@ -248,10 +253,11 @@ to authenticated
 using (true);
 
 drop policy if exists "Public can read pending ad hoc items" on public.pending_ad_hoc_items;
-create policy "Public can read pending ad hoc items"
+drop policy if exists "Authenticated can read pending ad hoc items" on public.pending_ad_hoc_items;
+create policy "Authenticated can read pending ad hoc items"
 on public.pending_ad_hoc_items
 for select
-to anon, authenticated
+to authenticated
 using (true);
 
 drop policy if exists "Authenticated can manage pending ad hoc items" on public.pending_ad_hoc_items;
@@ -277,24 +283,27 @@ to authenticated
 using (true);
 
 drop policy if exists "Public can read recipes" on public.recipes;
-create policy "Public can read recipes"
+drop policy if exists "Authenticated can read recipes" on public.recipes;
+create policy "Authenticated can read recipes"
 on public.recipes
 for select
-to anon, authenticated
+to authenticated
 using (true);
 
 drop policy if exists "Public can read order history items" on public.order_history_items;
-create policy "Public can read order history items"
+drop policy if exists "Authenticated can read order history items" on public.order_history_items;
+create policy "Authenticated can read order history items"
 on public.order_history_items
 for select
-to anon, authenticated
+to authenticated
 using (true);
 
 drop policy if exists "Public can read recurring cadence items" on public.recurring_cadence_items;
-create policy "Public can read recurring cadence items"
+drop policy if exists "Authenticated can read recurring cadence items" on public.recurring_cadence_items;
+create policy "Authenticated can read recurring cadence items"
 on public.recurring_cadence_items
 for select
-to anon, authenticated
+to authenticated
 using (true);
 
 drop policy if exists "Authenticated can manage recurring cadence items" on public.recurring_cadence_items;
