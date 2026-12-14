@@ -1,18 +1,33 @@
-const DEFAULT_ALLOWED_AUTH_EMAILS = ["rosie.moore02@gmail.com", "adam266@gmail.com"];
+// The app allowlist comes only from the environment. There are deliberately
+// no hardcoded fallback addresses: this repo is public, and real family
+// addresses must not be committed to it. If the variable is unset or empty
+// the allowlist is empty and everyone is denied (fail closed) -- set
+// NEXT_PUBLIC_ALLOWED_AUTH_EMAILS in Vercel (and .env.local for local dev)
+// to the comma-separated family account addresses before deploying.
+
+let warnedAboutMissingAllowlist = false;
 
 function parseAllowedEmails(value: string | undefined) {
-  if (!value) return DEFAULT_ALLOWED_AUTH_EMAILS;
+  if (!value) return [];
 
-  const parsed = value
+  return value
     .split(",")
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean);
-
-  return parsed.length ? parsed : DEFAULT_ALLOWED_AUTH_EMAILS;
 }
 
 export function getAllowedAuthEmails() {
-  return parseAllowedEmails(process.env.NEXT_PUBLIC_ALLOWED_AUTH_EMAILS);
+  const allowed = parseAllowedEmails(process.env.NEXT_PUBLIC_ALLOWED_AUTH_EMAILS);
+
+  if (allowed.length === 0 && !warnedAboutMissingAllowlist) {
+    warnedAboutMissingAllowlist = true;
+    console.error(
+      "[auth] NEXT_PUBLIC_ALLOWED_AUTH_EMAILS is not set; denying all sign-ins. " +
+        "Set it to the comma-separated family account addresses."
+    );
+  }
+
+  return allowed;
 }
 
 export function isAllowedAuthEmail(email: string | null | undefined) {
