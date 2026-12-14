@@ -121,12 +121,12 @@ cp .env.example .env.local
 | `SUPABASE_SECRET_KEY` | Yes | Supabase secret (service-role) key — used by the cron route and seed scripts; never expose it client-side |
 | `CRON_SECRET` | Yes | Bearer token authorising `/api/cron/generate-next-week`; Vercel Cron sends it automatically when set, and the route rejects every request if it is not set |
 | `AI_GATEWAY_API_KEY` | Only for import | Vercel AI Gateway key for parsing uploaded order PDFs/screenshots |
-| `NEXT_PUBLIC_ALLOWED_AUTH_EMAILS` | No | Comma-separated allowlist of the family Google accounts — set it in your environment, do not publish real addresses here |
+| `NEXT_PUBLIC_ALLOWED_AUTH_EMAILS` | Yes | Comma-separated allowlist of the family Google accounts — set it in your environment (Vercel / `.env.local`), never commit real addresses. There is no hardcoded fallback: if it is unset, everyone is denied |
 | `NEXT_PUBLIC_SITE_URL` | No | Public site URL (`https://moorefamily.fun`) |
 
 ### Database setup
 
-Apply `supabase/schema.sql` to your Supabase project (for example, via the Supabase SQL editor). It creates the tables — `weekly_plans`, `weekly_plan_meals`, `weekly_plan_cadence_items`, `recurring_cadence_items`, `weekly_plan_items`, `weekly_plan_forgotten_suggestions`, `pending_ad_hoc_items`, `recipes`, `order_history_items` — and enables row-level security. RLS policies require an authenticated Supabase user for reads and writes; there is no anonymous access. App access additionally rests on the email allowlist in `proxy.ts` (see [Access](#access)). For an existing database created with the older publicly-readable policies, run `supabase/harden-existing-rls.sql` once in the SQL editor to remove anonymous read access.
+Apply `supabase/schema.sql` to your Supabase project (for example, via the Supabase SQL editor). It creates the tables — `weekly_plans`, `weekly_plan_meals`, `weekly_plan_cadence_items`, `recurring_cadence_items`, `weekly_plan_items`, `weekly_plan_forgotten_suggestions`, `pending_ad_hoc_items`, `recipes`, `order_history_items` — and enables row-level security. RLS policies require an authenticated Supabase user who is also on the private `public.app_allowlist` table for reads and writes; there is no anonymous access and no access for other authenticated users. The allowlist table is populated only via the SQL editor — real addresses are never committed — and until it is populated the policies fail closed. App access additionally rests on the email allowlist in `proxy.ts` (see [Access](#access)). For an existing database, run `supabase/harden-existing-rls.sql` once to remove anonymous read access, then `supabase/restrict-rls-to-allowlist.sql` (after replacing its placeholder addresses in the SQL editor) to restrict access to the family accounts.
 
 Then seed the database from the repo data:
 
@@ -150,7 +150,7 @@ npm start       # serve the production build
 
 ### Log in
 
-Sign in with Google at `/login`. Access is restricted to the allowlist in `NEXT_PUBLIC_ALLOWED_AUTH_EMAILS` (Adam and Rosie by default). Anyone else who signs in is sent to `/unauthorized`; unauthenticated visitors are redirected to `/login`.
+Sign in with Google at `/login`. Access is restricted to the allowlist in `NEXT_PUBLIC_ALLOWED_AUTH_EMAILS`, which must be set in the environment — there is no default, and if it is unset everyone is denied. Anyone else who signs in is sent to `/unauthorized`; unauthenticated visitors are redirected to `/login`. Keep this list and the database `app_allowlist` table in sync: both should contain every family account that should have access.
 
 ## Deployment & automation
 
