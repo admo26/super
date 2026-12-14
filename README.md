@@ -119,14 +119,14 @@ cp .env.example .env.local
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable (anon) key |
 | `SUPABASE_SECRET_KEY` | Yes | Supabase secret (service-role) key — used by the cron route and seed scripts; never expose it client-side |
-| `CRON_SECRET` | Recommended | Bearer token authorising `/api/cron/generate-next-week` (Vercel cron requests are also accepted by user-agent) |
+| `CRON_SECRET` | Yes | Bearer token authorising `/api/cron/generate-next-week`; Vercel Cron sends it automatically when set, and the route rejects every request if it is not set |
 | `AI_GATEWAY_API_KEY` | Only for import | Vercel AI Gateway key for parsing uploaded order PDFs/screenshots |
 | `NEXT_PUBLIC_ALLOWED_AUTH_EMAILS` | No | Comma-separated allowlist of the family Google accounts — set it in your environment, do not publish real addresses here |
 | `NEXT_PUBLIC_SITE_URL` | No | Public site URL (`https://moorefamily.fun`) |
 
 ### Database setup
 
-Apply `supabase/schema.sql` to your Supabase project (for example, via the Supabase SQL editor). It creates the tables — `weekly_plans`, `weekly_plan_meals`, `weekly_plan_cadence_items`, `recurring_cadence_items`, `weekly_plan_items`, `weekly_plan_forgotten_suggestions`, `pending_ad_hoc_items`, `recipes`, `order_history_items` — and enables row-level security. Note the RLS policies are permissive: all tables are publicly readable, and authenticated users can manage the weekly-plan tables, so access control rests on the email allowlist in `proxy.ts` (see [Access](#access)).
+Apply `supabase/schema.sql` to your Supabase project (for example, via the Supabase SQL editor). It creates the tables — `weekly_plans`, `weekly_plan_meals`, `weekly_plan_cadence_items`, `recurring_cadence_items`, `weekly_plan_items`, `weekly_plan_forgotten_suggestions`, `pending_ad_hoc_items`, `recipes`, `order_history_items` — and enables row-level security. RLS policies require an authenticated Supabase user for reads and writes; there is no anonymous access. App access additionally rests on the email allowlist in `proxy.ts` (see [Access](#access)). For an existing database created with the older publicly-readable policies, run `supabase/harden-existing-rls.sql` once in the SQL editor to remove anonymous read access.
 
 Then seed the database from the repo data:
 
@@ -165,7 +165,7 @@ If the automatic run misses a week, generate one manually from **Plan → Next W
 ## Important notes
 
 - **This app never places a real supermarket order.** It builds a plan and a shopping list. Any real order is placed by a person, only with explicit approval — see `AGENTS.md` and `skills/supermarket-planner/SKILL.md`.
-- **Access is family-only.** Authentication is Google OAuth behind an email allowlist (`lib/auth.ts`, `proxy.ts`). Do not widen the allowlist or the RLS policies without thinking through that the database is publicly readable.
+- **Access is family-only.** Authentication is Google OAuth behind an email allowlist (`lib/auth.ts`, `proxy.ts`). Do not widen the allowlist or the RLS policies; the database has no anonymous access and should stay that way.
 - **Dates are Auckland dates.** Plan dates, the cron window, and "today" are all computed in `Pacific/Auckland`.
 - **The repo data is a snapshot, not live state.** `data/current_weekly_plan.json` is dated 2026-06-04 and the order CSVs end in May 2026; live plans live in Supabase.
 

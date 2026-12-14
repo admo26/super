@@ -1,17 +1,25 @@
+import { timingSafeEqual } from "node:crypto";
+
 import { NextResponse } from "next/server";
 
 import { generateAndStoreNextWeeklyPlan } from "@/lib/weekly-plan-generation";
 
 function isAuthorizedCronRequest(request: Request) {
   const cronSecret = process.env.CRON_SECRET;
-  const authHeader = request.headers.get("authorization");
-  const userAgent = request.headers.get("user-agent") ?? "";
 
-  if (cronSecret && authHeader === `Bearer ${cronSecret}`) {
-    return true;
+  // Fail closed: without a configured secret, no request is authorized.
+  // Vercel Cron sends "Authorization: Bearer <CRON_SECRET>" automatically
+  // when CRON_SECRET is set in the project environment. A user-agent check
+  // is not authentication, since any client can spoof it.
+  if (!cronSecret) {
+    return false;
   }
 
-  return userAgent.includes("vercel-cron/1.0");
+  const authHeader = request.headers.get("authorization") ?? "";
+  const expected = Buffer.from(`Bearer ${cronSecret}`);
+  const provided = Buffer.from(authHeader);
+
+  return provided.length === expected.length && timingSafeEqual(provided, expected);
 }
 
 function getAucklandCronWindow() {
