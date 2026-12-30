@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 
 import { NextResponse } from "next/server";
 
-import { generateAndStoreNextWeeklyPlan } from "@/lib/weekly-plan-generation";
+import { generateAndStoreNextWeeklyPlan, pingSupabaseDatabase } from "@/lib/weekly-plan-generation";
 
 function isAuthorizedCronRequest(request: Request) {
   const cronSecret = process.env.CRON_SECRET;
@@ -49,12 +49,23 @@ export async function GET(request: Request) {
   const cronWindow = getAucklandCronWindow();
 
   if (cronWindow.weekday !== "Fri" || cronWindow.hour !== "00") {
-    return NextResponse.json({
-      ok: true,
-      skipped: true,
-      reason: "Outside Friday midnight Pacific/Auckland execution hour.",
-      cronWindow
-    });
+    // The cron now runs daily. Outside the Friday generation window it only
+    // makes a few read-only database requests, so the free-plan Supabase
+    // project does not look inactive during quiet weeks.
+    try {
+      const keepAlive = await pingSupabaseDatabase();
+
+      return NextResponse.json({
+        ok: true,
+        skipped: true,
+        reason: "Outside Friday midnight Pacific/Auckland execution hour.",
+        keepAlive,
+        cronWindow
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to ping the Supabase database.";
+      return NextResponse.json({ error: message }, { status: 500 });
+    }
   }
 
   try {

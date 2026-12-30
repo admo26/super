@@ -2,11 +2,11 @@
   "crons": [
     {
       "path": "/api/cron/generate-next-week",
-      "schedule": "0 11 * * 4"
+      "schedule": "0 11 * * *"
     },
     {
       "path": "/api/cron/generate-next-week",
-      "schedule": "0 12 * * 4"
+      "schedule": "0 12 * * *"
     }
   ]
 }
