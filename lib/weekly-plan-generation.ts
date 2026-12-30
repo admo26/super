@@ -57,6 +57,26 @@ function getAdminSupabaseClient() {
   });
 }
 
+// Supabase pauses free-plan projects after a week of low database activity.
+// These read-only count queries give the project a few real database requests
+// on days when nobody opens the planner. They return no row data.
+export async function pingSupabaseDatabase() {
+  const supabase = getAdminSupabaseClient();
+
+  const checks = await Promise.all([
+    supabase.from("weekly_plans").select("id", { count: "exact", head: true }),
+    supabase.from("weekly_plan_meals").select("id", { count: "exact", head: true }),
+    supabase.from("recurring_cadence_items").select("id", { count: "exact", head: true })
+  ]);
+
+  const failedCheck = checks.find((check) => check.error);
+  if (failedCheck?.error) {
+    throw new Error(failedCheck.error.message);
+  }
+
+  return { databaseRequests: checks.length };
+}
+
 function getTodayInPacificAuckland() {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Pacific/Auckland",
