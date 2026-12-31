@@ -55,6 +55,10 @@ export async function GET(request: Request) {
     try {
       const keepAlive = await pingSupabaseDatabase();
 
+      // Log so each run is verifiable in Vercel runtime logs (Hobby keeps
+      // only 1 hour, and a silent success leaves no trace at all).
+      console.log("[cron] generate-next-week keep-alive", { cronWindow, keepAlive });
+
       return NextResponse.json({
         ok: true,
         skipped: true,
@@ -64,12 +68,15 @@ export async function GET(request: Request) {
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Failed to ping the Supabase database.";
+      console.error("[cron] generate-next-week keep-alive failed", { cronWindow, message });
       return NextResponse.json({ error: message }, { status: 500 });
     }
   }
 
   try {
     const result = await generateAndStoreNextWeeklyPlan();
+
+    console.log("[cron] generate-next-week generated", { cronWindow, result });
 
     return NextResponse.json({
       ok: true,
@@ -78,6 +85,7 @@ export async function GET(request: Request) {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to generate the next weekly plan.";
+    console.error("[cron] generate-next-week generation failed", { cronWindow, message });
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
